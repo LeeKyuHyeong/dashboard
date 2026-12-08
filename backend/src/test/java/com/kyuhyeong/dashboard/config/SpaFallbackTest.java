@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -36,13 +37,23 @@ class SpaFallbackTest {
     }
 
     @Test
-    void 깊은_경로와_루트도_index_html_이다() throws Exception {
+    void 깊은_경로도_index_html_이다() throws Exception {
         mockMvc.perform(get("/projects/song-quiz/extra"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("spa-fallback-test-marker")));
+    }
+
+    /**
+     * 루트는 SPA fallback 이 아니라 Spring Boot 의 welcome page 매핑이 받아 {@code index.html} 로 forward 한다.
+     * MockMvc 는 forward 를 실행하지 않아 본문이 비므로(2026-12-08 O-013 — 본문 검사로는 실패),
+     * forward 대상을 검증한다. 실제 서블릿 컨테이너에서는 forward 된 {@code /index.html} 을 정적 핸들러가 서빙한다
+     * (운영 {@code https://kyuhyeong.com/} 200, 2026-12-08).
+     */
+    @Test
+    void 루트는_index_html_로_forward_한다() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("spa-fallback-test-marker")));
+                .andExpect(forwardedUrl("index.html"));
     }
 
     @Test

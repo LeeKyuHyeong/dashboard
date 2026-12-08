@@ -380,7 +380,7 @@ location ^~ /api/monitoring/logs { return 404; }
 - 유형: 본인 작성·운영 중. 전역 onboarding §1 특성 테스트 절차 해당 없음.
 - 기술 스택: 위 "기술 스택". Spring Boot(Java 17) + React/Vite 를 하나의 jar 로 배포
 - 빌드: 백엔드 `backend/` `./gradlew build` · 프론트 `frontend/` `npm run build` + `npm run lint`. 운영과 같은 결합 산출물은 루트 `Dockerfile`
-- 전체 테스트: `backend/` `./gradlew test` — 2026-10-19 기준 `@Test` 32건(판정 규칙·로그 검증 25 + `contextLoads` 1 + `SpaFallbackTest` 6, `@ActiveProfiles("dev")` H2). `src/test/resources/static/` 은 SPA fallback 테스트용 더미(운영 static 은 Dockerfile 이 채움). 프론트는 테스트 러너 없음(`npm run lint` 만)
+- 전체 테스트: `backend/` `./gradlew test` — **2026-12-08 기준 39 passed**(루트 `/` 는 welcome page forward 라 `forwardedUrl` 로 검증 — O-013). 2026-10-19 기준 `@Test` 32건(판정 규칙·로그 검증 25 + `contextLoads` 1 + `SpaFallbackTest` 6, `@ActiveProfiles("dev")` H2). `src/test/resources/static/` 은 SPA fallback 테스트용 더미(운영 static 은 Dockerfile 이 채움). 프론트는 테스트 러너 없음(`npm run lint` 만)
 - 부분 테스트: `./gradlew test --tests "TransitionServiceTest"`
 - 로컬 실행: 위 "로컬 개발"(백엔드 dev 프로파일 필수 + Vite 5173)
 - 사용자 시나리오 검증 방식: 수동 체크리스트(브라우저). 실제 컨테이너 상태·SSE·Docker 로그는 로컬에서 재현 불가(운영 docker.sock 필요) → 운영 반영 후 🙋
