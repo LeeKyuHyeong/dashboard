@@ -43,9 +43,10 @@ services:
       retries: 3
       start_period: 90s
     restart: unless-stopped
+    # itsm_backend(external) 연결은 2026-12-08 제거 — HTTP 폴링 제거(2026-09-05) 뒤로 쓰지 않았고,
+    # itsm 이 내려가 있으면 네트워크가 없어 dashboard 가 기동하지 못한다(이직 준비 모드에서 itsm 제외).
     networks:
       - dashboard-net
-      - itsm_backend
 
   db:
     image: mariadb:11.8
@@ -88,5 +89,3 @@ volumes:
 
 networks:
   dashboard-net:
-  itsm_backend:
-    external: true

@@ -56,8 +56,7 @@ monitoring:
   # (공개 도메인 폴링은 nginx·TLS·앱을 뭉뚱그려 "무엇이 죽었나"를 못 알려줬고,
   #  UptimeRobot 과 중복이며, 감시 대상에 자가 트래픽을 얹었다. 2026-09-05 제거)
   services:
-    # ITSM 은 현재 private/학습용 → 대시보드 카드에서 잠시 숨김 (project.visible=false 와 함께).
-    # 컨테이너 감시는 아래 expected 에 그대로 남겨 둔다(카드만 숨김).
+    # ITSM 은 카드 숨김(project.visible=false) + 2026-12-08 부터 서버에서도 내려 두어 expected 에서도 뺐다.
     # - name: ITSM
     #   projectSlug: itsm
     #   containerName: itsm-api
@@ -67,7 +66,8 @@ monitoring:
     - name: Account
       projectSlug: account
       containerName: account-api
-  # 판정 대상 전체(11개, 2026-09-05 docker ps -a 실측 기준).
+  # 판정 대상 전체(8개). 2026-09-05 docker ps -a 실측 기준 11개에서 2026-12-08 이직 준비 모드
+  # (dashboard·quiz·account·mystar — itsm 은 서버에서 내림)에 맞춰 itsm 5개 제외, mystar 2개 추가.
   # quiz-app 은 실제 컨테이너가 아니라 blue-green 그룹의 논리 이름이다(아래 groups).
   # 화면 카드(services)와 다른 목록이다 — DB 카드를 그릴 이유는 없지만 DB가 죽은 건 알아야 한다.
   expected:
@@ -75,13 +75,10 @@ monitoring:
     - dashboard-db
     - quiz-app
     - quiz-db
-    - itsm-api
-    - itsm-batch
-    - itsm-frontend
-    - itsm-db
-    - itsm-fail2ban
     - account-api
     - account-db
+    - mystar-api   # 화면 카드 없음(포트폴리오 대상 아님) — 감시만
+    - mystar-db
   # 논리 이름 → 실제 컨테이너 후보. blue-green 무중단 배포 대응 (2026-09-08).
   # quiz 는 배포 때마다 활성 색이 바뀌고 대기 색은 Exited 로 남는다 — 그것이 정상 상태다.
   # 멤버를 expected 에 직접 넣으면 대기 색이 영구 DOWN 으로 잡히므로, 논리 이름 quiz-app 하나만

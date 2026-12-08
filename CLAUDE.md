@@ -17,7 +17,7 @@ kyuhyeong.com 메인 사이트. 운영 중인 서비스들의 실시간 상태 +
 - Account — 가계부 (2026-07-23 KH Shop 종료로 교체)
 - ITSM — 학습용 사이트(임의 데이터 주입으로 트래픽/메모리 장애 실험). 현재 private → **잠시 숨김**
 
-ITSM 숨김: `project.visible=false`(프로젝트 카드 제외) + `application.yml` monitoring.services 에서 제외(상단 카드 제외). 컨테이너 감시(expected)에는 itsm-* 를 남겨 둔다 — 카드만 숨기고 판정은 계속. 데이터는 DB에 남긴 채 노출만 끈다.
+ITSM 숨김: `project.visible=false`(프로젝트 카드 제외) + `application.yml` monitoring.services 에서 제외(상단 카드 제외). **2026-12-08 부터 서버에서도 내려 두어 감시(expected)에서도 뺐다**(career 이직 준비 모드 = dashboard·quiz·account·mystar). compose 의 `itsm_backend` external 네트워크 연결도 같이 제거 — itsm 없이 dashboard 가 기동하도록. 데이터는 DB에 남긴 채 노출만 끈다.
 
 ### 도메인
 
@@ -216,7 +216,7 @@ App (React Router)
 ```yaml
 monitoring:
   services:              # 화면 카드용. 판정 대상 전체가 아니다
-    # ITSM 은 private/학습용 → 카드 숨김 (project.visible=false 와 함께). expected 에는 남긴다
+    # ITSM 은 카드 숨김 (project.visible=false 와 함께). 2026-12-08 부터 expected 에서도 뺐다(서버에서 내림)
     # - name: ITSM
     #   projectSlug: itsm
     #   containerName: itsm-api
@@ -226,18 +226,15 @@ monitoring:
     - name: Account
       projectSlug: account
       containerName: account-api
-  expected:              # 판정 대상 전체 (11개). DB 카드는 안 그리지만 DB가 죽은 건 알아야 한다
+  expected:              # 판정 대상 전체 (8개). DB 카드는 안 그리지만 DB가 죽은 건 알아야 한다
     - dashboard-app
     - dashboard-db
     - quiz-app           # 실제 컨테이너가 아니라 blue-green 그룹의 논리 이름 (아래 groups)
     - quiz-db
-    - itsm-api
-    - itsm-batch
-    - itsm-frontend
-    - itsm-db
-    - itsm-fail2ban
     - account-api
     - account-db
+    - mystar-api         # 화면 카드 없음 — 감시만 (2026-12-08)
+    - mystar-db
   groups:                # 논리 이름 -> 실제 컨테이너 후보 (blue-green 무중단 배포)
     quiz-app:
       - quiz-app-blue
