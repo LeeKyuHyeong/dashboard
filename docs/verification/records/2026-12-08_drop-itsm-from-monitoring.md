@@ -20,6 +20,8 @@ inventory(expected/unexpected 판정)는 공개 화면이 아니라 로그·전�
 |---|---|---|---|
 | 백엔드 전체 테스트 | `backend/` `./gradlew test`(로컬 Java 21 런타임) | 38 tests, **1 failed** — `SpaFallbackTest.깊은_경로와_루트도_index_html_이다`(`GET /` 본문이 빈 문자열) | ❌(기존) |
 | 실패가 이번 변경 때문인가 | `git stash` 로 변경 전 코드에서 같은 테스트만 실행 | 변경 전에도 같은 1건 실패 → 이번 변경과 무관. O-013 등록 | ✅ |
-| compose 문법 | — | 서버에서 `docker compose config -q` 로 확인 예정 | 🙋 |
-| 서버 반영 | **CI 는 compose 를 보내지 않는다**(이미지 pull + `up -d dashboard` 만) → 서버 `/root/dashboard/docker-compose.yml` 을 같은 내용으로 바꾼 뒤 `docker compose up -d`. application.yml 은 이미지에 들어가므로 CI 배포(또는 서버 빌드)가 필요 | 🙋 |
+| compose 문법·서버 반영 | 서버 `/root/dashboard/docker-compose.yml` 에서 `itsm_backend` 3줄 삭제(백업 `/root/backup/dashboard-compose-261208.yml`) → `docker compose config -q` | `diff` = 48행·91~92행 삭제뿐, COMPOSE_OK(경고는 `version` obsolete 하나) | ✅ |
+| itsm 없이 기동 | `cd /root/dashboard && docker compose up -d`(수정 전 이미지) | `dashboard_dashboard-net` Created · db Healthy · app `(healthy)`, `Started DashboardApplication in 19.968 seconds` — itsm 네트워크 없이 뜸. 구 이미지라 로그 `판정 대상 11개` · 기준선 `이상 5건, unexpected 2건`(itsm 5 MISSING · mystar 2) = 예상대로 | ✅ |
+| 공개 도메인 | nginx 를 안내 페이지 → `dashboard.conf` 로 되돌림, `nginx -t` ok | `https://kyuhyeong.com/` 200 · `/api/monitoring/health/self` = `{"lastCheckAgeSec":32,"ok":true}` | ✅ |
+| 새 이미지 배포 | CI(`Deploy to VPS`) enable 후 이 기록 갱신 커밋의 push 로 배포 — application.yml 은 이미지에 들어간다 | 배포 후 확인 | 🙋 |
 | 운영 확인 | 기동 로그 `expected=8`, `/api/monitoring/health/self` 200, 화면 카드 Song Quiz·Account UP | 🙋 |
